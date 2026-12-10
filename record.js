@@ -62,13 +62,17 @@
   function checkJourneyStep() {
     markJourneyMode();
     let path = "";
+    let doneFlag = false;
     try {
-      path = new URL(frame.contentWindow.location.href).pathname;
+      const win = frame.contentWindow;
+      path = new URL(win.location.href).pathname;
+      const doc = frame.contentDocument || (win && win.document);
+      doneFlag = Boolean(doc && doc.body && doc.body.dataset.journeyComplete === "1");
     } catch (error) {
       return;
     }
 
-    if (/finale\.html$/.test(path) && recorder && recorder.state === "recording") {
+    if ((doneFlag || /finale\.html$/.test(path)) && recorder && recorder.state === "recording") {
       document.body.classList.add("journey-complete");
       recordBar.classList.add("show-save");
       saveBtn.hidden = false;
@@ -105,6 +109,7 @@
   function updateTimer() {
     const elapsed = Math.floor((Date.now() - startedAt) / 1000);
     const onFinale = document.body.classList.contains("journey-complete");
+    if (!onFinale) checkJourneyStep();
     if (onFinale) {
       setStatus(`Recording complete ho gayi 💗 ${formatDuration(elapsed)} — ab Save recording dabayein.`, "recording");
     } else {
@@ -132,7 +137,7 @@
     try {
       stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
       gate.classList.add("hidden");
-      frame.src = "timer.html?journey=1";
+      frame.src = "index.html?journey=1";
 
       const videoTrack = stream.getVideoTracks()[0];
       if (videoTrack) videoTrack.addEventListener("ended", requestSave, { once: true });

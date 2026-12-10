@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#FF8FB1" />
-  <meta name="description" content="A little birthday surprise for Huma — open the card and celebrate 29 November 💗" />
+  <meta name="description" content="A luxury interactive birthday surprise for Huma — open the card and unlock every moment 💗" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Huma's Birthday Card" />
   <meta property="og:title" content="Huma's Birthday Card 🎂" />
-  <meta property="og:description" content="A little birthday surprise for Huma — open the card and celebrate 29 November 💗" />
+  <meta property="og:description" content="A luxury interactive birthday surprise for Huma — open the card and unlock every moment 💗" />
   <meta property="og:image" content="https://huma-birthday-card.vercel.app/assets/images/og-preview.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
@@ -16,42 +16,775 @@
   <meta property="og:url" content="https://huma-birthday-card.vercel.app/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Huma's Birthday Card 🎂" />
-  <meta name="twitter:description" content="A little birthday surprise for Huma — open the card and celebrate 29 November 💗" />
+  <meta name="twitter:description" content="A luxury interactive birthday surprise for Huma — open the card and unlock every moment 💗" />
   <meta name="twitter:image" content="https://huma-birthday-card.vercel.app/assets/images/og-preview.jpg" />
 
-  <meta http-equiv="refresh" content="0; url=timer.html" />
-  <title>Huma's Birthday Card 🎂</title>
-  <link rel="stylesheet" href="style.css?v=20" />
-  <style>
-    .entry-loader {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      text-align: center;
-    }
-    .entry-card {
-      background: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(12px);
-      border: 1px solid #fff;
-      border-radius: 24px;
-      padding: 44px 36px;
-      box-shadow: var(--shadow);
-      max-width: 420px;
-    }
-    .entry-emoji { font-size: 3.6rem; margin-bottom: 12px; animation: coreBob 2.4s ease-in-out infinite; }
-    .entry-card h1 { color: var(--ink); font-size: clamp(1.6rem, 5vw, 2.2rem); }
-    .entry-card p { color: var(--ink-light); margin: 14px 0 24px; }
-  </style>
+  <title>Happy Birthday, Huma 🎂✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Nunito:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="card-app.css?v=2" />
+  <script src="card-app.js?v=2" defer></script>
+  <script src="video.js?v=2" defer></script>
 </head>
 <body>
-  <main class="entry-loader">
-    <div class="entry-card">
-      <p class="entry-emoji">🎂</p>
-      <h1>Huma's Birthday Card</h1>
-      <p>Thoda sa intezaar karo, meri jaan... 💗</p>
-      <a class="btn btn-primary" href="timer.html">Start the card ⏳</a>
+  <!-- Luxury Animated Silk Aurora + Floating Hearts & Fairy Bokeh -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+    <div class="ambient-particles" id="ambientParticles"></div>
+  </div>
+
+  <!-- Starry Twilight Wish Overlay -->
+  <div class="wish-overlay" id="wishOverlay" aria-hidden="true">
+    <div class="twilight-stars" id="twilightStars"></div>
+  </div>
+
+  <!-- Full-screen Confetti, Petals & Tap Sparkles Canvas -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Romantic Felt-Piano & Strings Soundtrack (No weird vocals!) -->
+  <audio id="birthdayAudio" src="assets/audio/romantic-birthday.wav" preload="auto" loop></audio>
+
+  <!-- Floating Top Controls -->
+  <header class="floating-topbar" id="floatingTopbar">
+    <button class="pill-btn back-pill is-hidden" id="globalBackBtn" type="button" aria-label="Go back">
+      <span aria-hidden="true">←</span> Back
+    </button>
+
+    <div class="step-constellation" id="stepConstellation" aria-hidden="true">
+      <span class="const-dot is-current"></span>
+      <span class="const-dot"></span>
+      <span class="const-dot"></span>
+      <span class="const-dot"></span>
+      <span class="const-dot"></span>
+      <span class="const-dot"></span>
+      <span class="const-dot"></span>
+      <span class="const-dot"></span>
     </div>
+
+    <div class="topbar-right">
+      <span class="pill-badge is-hidden" id="stepBadge">0 / 4</span>
+      <button class="icon-pill music-pill" id="musicToggleBtn" type="button" aria-label="Toggle music" aria-pressed="false" title="Play / Pause romantic soundtrack">
+        <span class="music-icon" aria-hidden="true">🎵</span>
+        <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Stage -->
+  <main class="app-stage" id="appStage">
+
+    <!-- ==================== STEP 1: LUXURY HEART-VAULT LOCK ==================== -->
+    <section class="step-screen is-active" data-step="lock" aria-label="Enter passcode">
+      <div class="glass-card lock-shell">
+        <div class="card-sheen" aria-hidden="true"></div>
+
+        <div class="heart-lock-wrap" id="heartLockWrap" aria-hidden="true">
+          <svg class="heart-lock-svg" viewBox="0 0 130 120">
+            <defs>
+              <linearGradient id="lockHeartGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffb6d2" />
+                <stop offset="50%" stop-color="#f2578f" />
+                <stop offset="100%" stop-color="#ba215c" />
+              </linearGradient>
+              <linearGradient id="goldKeyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff0a6" />
+                <stop offset="50%" stop-color="#f5bd41" />
+                <stop offset="100%" stop-color="#c98212" />
+              </linearGradient>
+            </defs>
+            <path class="lock-shackle" d="M43 46 V30 C43 15 87 15 87 30 V46" fill="none" stroke="url(#goldKeyGrad)" stroke-width="7.5" stroke-linecap="round" />
+            <path d="M65 104 C65 104 20 76 20 48 C20 32 33 22 46 22 C54 22 61 27 65 34 C69 27 76 22 84 22 C97 22 110 32 110 48 C110 76 65 104 65 104 Z" fill="url(#lockHeartGrad)" stroke="rgba(255,255,255,0.65)" stroke-width="2" />
+            <ellipse cx="42" cy="41" rx="10" ry="5.5" transform="rotate(-26 42 41)" fill="rgba(255,255,255,0.45)" />
+            <circle cx="65" cy="57" r="6.5" fill="#5e1435" />
+            <path d="M62 60 L59.5 75 H70.5 L68 60 Z" fill="#5e1435" />
+            <g class="lock-key" transform="translate(68,55) rotate(-18)">
+              <rect x="0" y="-2.5" width="34" height="5" rx="2.5" fill="url(#goldKeyGrad)" />
+              <rect x="5" y="2" width="4" height="6.5" rx="1" fill="url(#goldKeyGrad)" />
+              <rect x="12" y="2" width="4" height="5.5" rx="1" fill="url(#goldKeyGrad)" />
+              <circle cx="39" cy="0" r="8.5" fill="none" stroke="url(#goldKeyGrad)" stroke-width="4.5" />
+            </g>
+          </svg>
+        </div>
+
+        <p class="luxury-kicker">PRIVATE BIRTHDAY VAULT</p>
+        <h1 class="foil-title lock-title">For Huma Only</h1>
+
+        <div class="pin-boxes" id="pinBoxes" role="status" aria-live="polite" aria-label="Passcode digits">
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+          <div class="pin-box"></div>
+        </div>
+
+        <p class="lock-sub">Enter the 4-digit secret code to unlock</p>
+        <p class="lock-hint">Hint: tumhare paida hone ka saal 🎂</p>
+
+        <div class="numpad" id="numpad">
+          <button type="button" data-num="1">1</button>
+          <button type="button" data-num="2">2</button>
+          <button type="button" data-num="3">3</button>
+          <button type="button" data-num="4">4</button>
+          <button type="button" data-num="5">5</button>
+          <button type="button" data-num="6">6</button>
+          <button type="button" data-num="7">7</button>
+          <button type="button" data-num="8">8</button>
+          <button type="button" data-num="9">9</button>
+          <button type="button" class="num-util" data-action="clear" aria-label="Clear all">C</button>
+          <button type="button" data-num="0">0</button>
+          <button type="button" class="num-util" data-action="back" aria-label="Delete last digit">⌫</button>
+        </div>
+
+        <p class="lock-status" id="lockStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: GREETING (INTERACTIVE BUBU & DUDU) ==================== -->
+    <section class="step-screen" data-step="greeting" aria-label="Birthday greeting">
+      <div class="glass-card screen-card">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <span class="luxury-kicker">✨ A LITTLE WISH FOR YOU ✨</span>
+        <h1 class="foil-title script-title">Happy Birthday, Huma</h1>
+
+        <div class="buddies-stage" id="buddiesStage" role="button" tabindex="0" aria-label="Bubu and Dudu celebrating with a birthday cake">
+          <svg class="buddies-svg" viewBox="0 0 340 230">
+            <defs>
+              <radialGradient id="bubuBody" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#e7b690" />
+                <stop offset="100%" stop-color="#c68657" />
+              </radialGradient>
+              <radialGradient id="duduBody" cx="40%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#f3eaf4" />
+              </radialGradient>
+              <linearGradient id="cakeFrost" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff8fb" />
+                <stop offset="100%" stop-color="#ffd5e7" />
+              </linearGradient>
+            </defs>
+
+            <ellipse cx="170" cy="206" rx="132" ry="12" fill="rgba(195, 76, 127, 0.12)" />
+
+            <!-- Bubu -->
+            <g class="buddy-left" id="bubuChar">
+              <polygon points="84,34 65,70 103,70" fill="#ff73a8" />
+              <path d="M72 56 L96 56 M76 47 L92 47" stroke="#ffe478" stroke-width="3" stroke-linecap="round" />
+              <circle cx="84" cy="32" r="6" fill="#ffe478" />
+              <circle cx="52" cy="76" r="15" fill="#b7774a" />
+              <circle cx="52" cy="76" r="8" fill="#f6c7b6" />
+              <circle cx="116" cy="76" r="15" fill="#b7774a" />
+              <circle cx="116" cy="76" r="8" fill="#f6c7b6" />
+              <ellipse cx="84" cy="158" rx="34" ry="30" fill="url(#bubuBody)" />
+              <ellipse cx="84" cy="162" rx="20" ry="18" fill="#f9dec9" />
+              <ellipse cx="84" cy="108" rx="42" ry="36" fill="url(#bubuBody)" />
+              <ellipse cx="84" cy="116" rx="16" ry="12" fill="#fae5d3" />
+              <circle cx="67" cy="104" r="5" fill="#442b23" />
+              <circle cx="65.5" cy="102" r="1.8" fill="#fff" />
+              <circle cx="101" cy="104" r="5" fill="#442b23" />
+              <circle cx="99.5" cy="102" r="1.8" fill="#fff" />
+              <ellipse cx="61" cy="115" rx="7.5" ry="4.2" fill="#ff7ca8" opacity="0.6" />
+              <ellipse cx="107" cy="115" rx="7.5" ry="4.2" fill="#ff7ca8" opacity="0.6" />
+              <ellipse cx="84" cy="112" rx="4.5" ry="3.2" fill="#442b23" />
+              <path d="M78 117 Q84 123 90 117" stroke="#442b23" stroke-width="2.4" fill="none" stroke-linecap="round" />
+              <ellipse cx="48" cy="146" rx="12" ry="9" transform="rotate(-35 48 146)" fill="#c68657" />
+              <ellipse cx="116" cy="152" rx="12" ry="9" transform="rotate(20 116 152)" fill="#c68657" />
+              <ellipse cx="69" cy="186" rx="12" ry="7" fill="#b7774a" />
+              <ellipse cx="99" cy="186" rx="12" ry="7" fill="#b7774a" />
+            </g>
+
+            <!-- Dudu -->
+            <g class="buddy-right" id="duduChar">
+              <polygon points="256,34 237,70 275,70" fill="#a884ff" />
+              <circle cx="250" cy="54" r="3" fill="#fff" />
+              <circle cx="262" cy="58" r="2.5" fill="#ffd86b" />
+              <circle cx="256" cy="46" r="2.5" fill="#fff" />
+              <circle cx="256" cy="32" r="6" fill="#ff8fb1" />
+              <circle cx="224" cy="76" r="15" fill="#4d3d52" />
+              <circle cx="288" cy="76" r="15" fill="#4d3d52" />
+              <ellipse cx="256" cy="158" rx="34" ry="30" fill="url(#duduBody)" stroke="#ecdce8" stroke-width="1.5" />
+              <ellipse cx="256" cy="108" rx="42" ry="36" fill="url(#duduBody)" stroke="#ecdce8" stroke-width="1.5" />
+              <ellipse cx="239" cy="105" rx="10" ry="8" transform="rotate(-14 239 105)" fill="#4d3d52" />
+              <ellipse cx="273" cy="105" rx="10" ry="8" transform="rotate(14 273 105)" fill="#4d3d52" />
+              <circle cx="239" cy="104" r="3.5" fill="#fff" />
+              <circle cx="240" cy="104" r="1.8" fill="#2a1d2e" />
+              <circle cx="273" cy="104" r="3.5" fill="#fff" />
+              <circle cx="274" cy="104" r="1.8" fill="#2a1d2e" />
+              <ellipse cx="229" cy="116" rx="7.5" ry="4.2" fill="#ff8eb8" opacity="0.65" />
+              <ellipse cx="283" cy="116" rx="7.5" ry="4.2" fill="#ff8eb8" opacity="0.65" />
+              <ellipse cx="256" cy="113" rx="4" ry="2.8" fill="#4d3d52" />
+              <path d="M250 118 Q256 124 262 118" stroke="#4d3d52" stroke-width="2.4" fill="none" stroke-linecap="round" />
+              <ellipse cx="224" cy="152" rx="12" ry="9" transform="rotate(-20 224 152)" fill="#4d3d52" />
+              <ellipse cx="292" cy="146" rx="12" ry="9" transform="rotate(35 292 146)" fill="#4d3d52" />
+              <ellipse cx="241" cy="186" rx="12" ry="7" fill="#4d3d52" />
+              <ellipse cx="271" cy="186" rx="12" ry="7" fill="#4d3d52" />
+            </g>
+
+            <!-- Cake -->
+            <g class="mini-cake">
+              <ellipse cx="170" cy="196" rx="52" ry="9" fill="#fff" stroke="#ffd2e4" stroke-width="2" />
+              <rect x="130" y="152" width="80" height="40" rx="11" fill="#ff8fb1" />
+              <path d="M130 162 Q140 172 150 162 Q160 172 170 162 Q180 172 190 162 Q200 172 210 162 V150 Q210 144 202 144 H138 Q130 144 130 150 Z" fill="url(#cakeFrost)" />
+              <text x="170" y="182" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" letter-spacing="0.8">BIRTHDAY</text>
+              <rect x="167" y="122" width="6" height="22" rx="3" fill="#ffd86b" />
+              <path class="svg-flame" d="M170 107 C175 113 175 120 170 122 C165 120 165 113 170 107 Z" fill="#ff9d2e" />
+              <path class="svg-flame" d="M170 111 C173 115 173 119 170 121 C167 119 167 115 170 111 Z" fill="#fff39b" />
+            </g>
+          </svg>
+        </div>
+
+        <p class="prompt-question">Are you excited for what's next? 🎂</p>
+
+        <div class="choice-arena" id="choiceArena">
+          <button class="btn-love yes-btn" id="excitedYesBtn" type="button">Yes 💗</button>
+          <button class="btn-soft no-btn" id="excitedNoBtn" type="button">No 🙈</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: LIGHT 4 SKY LANTERNS (H-U-M-A) ==================== -->
+    <section class="step-screen" data-step="lanterns" aria-label="Light the 4 wishing lanterns">
+      <div class="glass-card screen-card lanterns-card">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <span class="luxury-kicker">🏮 WISHES IN THE SKY 🏮</span>
+        <h1 class="foil-title script-title">Light Her Sky, Huma</h1>
+        <p class="screen-sub" id="lanternSub">Har lantern par tap karke usay roshan karo ✨</p>
+
+        <div class="lantern-sky" id="lanternSky">
+          <div class="sky-moon" aria-hidden="true"></div>
+          <div class="sky-stars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="lantern-grid" id="lanternGrid">
+            <div class="lantern-slot">
+              <button class="sky-lantern" type="button" aria-label="Light lantern H">
+                <svg viewBox="0 0 90 120">
+                  <defs>
+                    <linearGradient id="lan1" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffd0e0" />
+                      <stop offset="65%" stop-color="#ff85b3" />
+                      <stop offset="100%" stop-color="#d83878" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M22 18 Q45 8 68 18 L60 88 Q45 94 30 88 Z" fill="url(#lan1)" stroke="rgba(255,235,180,0.8)" stroke-width="1.6" />
+                  <ellipse cx="45" cy="18" rx="23" ry="6" fill="#ffabc9" stroke="rgba(255,235,180,0.8)" stroke-width="1.2" />
+                  <ellipse cx="45" cy="88" rx="15" ry="4.5" fill="#9e1e52" />
+                  <circle class="lantern-core" cx="45" cy="84" r="10" fill="#ffe785" opacity="0.25" />
+                  <text x="45" y="59" text-anchor="middle" font-size="24" font-weight="800" fill="#fff9f2">H</text>
+                  <path d="M45 92 V106" stroke="#ffd885" stroke-width="1.5" />
+                  <circle cx="45" cy="108" r="2.5" fill="#ffd885" />
+                </svg>
+              </button>
+              <div class="lantern-reveal">
+                <strong>H</strong>
+                <span>Heart of my life</span>
+              </div>
+            </div>
+
+            <div class="lantern-slot">
+              <button class="sky-lantern" type="button" aria-label="Light lantern U">
+                <svg viewBox="0 0 90 120">
+                  <defs>
+                    <linearGradient id="lan2" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffe8b8" />
+                      <stop offset="65%" stop-color="#ffb36b" />
+                      <stop offset="100%" stop-color="#e36d3b" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M22 18 Q45 8 68 18 L60 88 Q45 94 30 88 Z" fill="url(#lan2)" stroke="rgba(255,235,180,0.85)" stroke-width="1.6" />
+                  <ellipse cx="45" cy="18" rx="23" ry="6" fill="#ffd199" stroke="rgba(255,235,180,0.85)" stroke-width="1.2" />
+                  <ellipse cx="45" cy="88" rx="15" ry="4.5" fill="#b3441c" />
+                  <circle class="lantern-core" cx="45" cy="84" r="10" fill="#fff2a6" opacity="0.25" />
+                  <text x="45" y="59" text-anchor="middle" font-size="24" font-weight="800" fill="#fff9f2">U</text>
+                  <path d="M45 92 V106" stroke="#ffd885" stroke-width="1.5" />
+                  <circle cx="45" cy="108" r="2.5" fill="#ffd885" />
+                </svg>
+              </button>
+              <div class="lantern-reveal">
+                <strong>U</strong>
+                <span>Unmatched smile</span>
+              </div>
+            </div>
+
+            <div class="lantern-slot">
+              <button class="sky-lantern" type="button" aria-label="Light lantern M">
+                <svg viewBox="0 0 90 120">
+                  <defs>
+                    <linearGradient id="lan3" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#eadbff" />
+                      <stop offset="65%" stop-color="#b98cff" />
+                      <stop offset="100%" stop-color="#7c4de0" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M22 18 Q45 8 68 18 L60 88 Q45 94 30 88 Z" fill="url(#lan3)" stroke="rgba(255,235,180,0.8)" stroke-width="1.6" />
+                  <ellipse cx="45" cy="18" rx="23" ry="6" fill="#d7baff" stroke="rgba(255,235,180,0.8)" stroke-width="1.2" />
+                  <ellipse cx="45" cy="88" rx="15" ry="4.5" fill="#542ca8" />
+                  <circle class="lantern-core" cx="45" cy="84" r="10" fill="#ffe785" opacity="0.25" />
+                  <text x="45" y="59" text-anchor="middle" font-size="24" font-weight="800" fill="#fff9f2">M</text>
+                  <path d="M45 92 V106" stroke="#ffd885" stroke-width="1.5" />
+                  <circle cx="45" cy="108" r="2.5" fill="#ffd885" />
+                </svg>
+              </button>
+              <div class="lantern-reveal">
+                <strong>M</strong>
+                <span>My favourite person</span>
+              </div>
+            </div>
+
+            <div class="lantern-slot">
+              <button class="sky-lantern" type="button" aria-label="Light lantern A">
+                <svg viewBox="0 0 90 120">
+                  <defs>
+                    <linearGradient id="lan4" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#d2fff1" />
+                      <stop offset="65%" stop-color="#69d9b4" />
+                      <stop offset="100%" stop-color="#289e78" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M22 18 Q45 8 68 18 L60 88 Q45 94 30 88 Z" fill="url(#lan4)" stroke="rgba(255,235,180,0.8)" stroke-width="1.6" />
+                  <ellipse cx="45" cy="18" rx="23" ry="6" fill="#a8f5db" stroke="rgba(255,235,180,0.8)" stroke-width="1.2" />
+                  <ellipse cx="45" cy="88" rx="15" ry="4.5" fill="#176e52" />
+                  <circle class="lantern-core" cx="45" cy="84" r="10" fill="#ffe785" opacity="0.25" />
+                  <text x="45" y="59" text-anchor="middle" font-size="24" font-weight="800" fill="#fff9f2">A</text>
+                  <path d="M45 92 V106" stroke="#ffd885" stroke-width="1.5" />
+                  <circle cx="45" cy="108" r="2.5" fill="#ffd885" />
+                </svg>
+              </button>
+              <div class="lantern-reveal">
+                <strong>A</strong>
+                <span>Always in my duas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lantern-done is-hidden" id="lanternDone">
+          <p class="lantern-banner">H · U · M · A — You light up my whole sky 🌙💗</p>
+          <button class="btn-love" id="lanternsContinueBtn" type="button">Continue to Cake 🎂 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: BLOW THE CANDLE ==================== -->
+    <section class="step-screen" data-step="candle" aria-label="Blow the candle">
+      <div class="glass-card screen-card candle-card">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <span class="luxury-kicker">🕯️ MAKE A WISH 🕯️</span>
+        <h1 class="foil-title script-title" id="candleTitle">Blow the candle, Huma</h1>
+
+        <div class="cake-hero" id="cakeHero">
+          <div class="candle-stage" id="candleStage" role="button" tabindex="0" aria-label="Birthday cake with candle — blow or tap to extinguish">
+            <div class="smoke-plume" aria-hidden="true">
+              <span class="smoke-wisp w1"></span>
+              <span class="smoke-wisp w2"></span>
+              <span class="smoke-wisp w3"></span>
+            </div>
+
+            <div class="real-flame-wrap" id="realFlame">
+              <div class="flame-halo"></div>
+              <div class="flame-outer"></div>
+              <div class="flame-inner"></div>
+            </div>
+
+            <div class="big-candle">
+              <div class="candle-wick"></div>
+            </div>
+
+            <div class="big-cake">
+              <div class="cake-icing-top"></div>
+              <div class="cake-drip d1"></div>
+              <div class="cake-drip d2"></div>
+              <div class="cake-drip d3"></div>
+              <div class="cake-drip d4"></div>
+              <div class="cake-drip d5"></div>
+            </div>
+            <div class="big-plate"></div>
+          </div>
+
+          <div class="wish-reveal is-hidden" id="wishReveal">
+            <p class="script-wish">Close your eyes &amp; make a wish ✨</p>
+            <p class="wish-subtext">Dua maango, Huma — Allah tumhari har khwahish poori kare 🤲🏻💗</p>
+          </div>
+        </div>
+
+        <div class="candle-controls" id="candleControls">
+          <button class="btn-soft mic-btn" id="micBlowBtn" type="button">
+            <span>🌬️ Blow into the mic</span>
+          </button>
+          <div class="mic-meter is-hidden" id="micMeter" aria-hidden="true">
+            <div class="mic-meter-fill" id="micMeterFill"></div>
+          </div>
+          <button class="tap-blow-link" id="tapBlowBtn" type="button">or tap the candle to blow it out 🕯️</button>
+        </div>
+
+        <div class="is-hidden" id="candleNextWrap">
+          <button class="btn-love" id="candleContinueBtn" type="button">Open Your Love Jar ✨ →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: TAP-TO-OPEN JAR OF LOVE ==================== -->
+    <section class="step-screen" data-step="bouquet" aria-label="Your Jar of Love">
+      <div class="glass-card screen-card bouquet-screen">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <span class="luxury-kicker">✨ FOR MY FAVOURITE PERSON ✨</span>
+        <h1 class="foil-title script-title">Your Jar of Love</h1>
+        <p class="screen-sub" id="bouquetPrompt">Is jar par tap karo — har tap par ek naya love note niklega 💌</p>
+
+        <div class="bouquet-scene">
+          <!-- Love note popups: ALL START HIDDEN until user taps the jar! -->
+          <span class="love-chip chip-1" data-note-idx="0">Forever yours 🤍</span>
+          <span class="love-chip chip-2" data-note-idx="1">You make my world beautiful ✨</span>
+          <span class="love-chip chip-3" data-note-idx="2">You are my sunshine ☀️</span>
+          <span class="love-chip chip-4" data-note-idx="3">Happy Birthday Huma ❤️</span>
+          <span class="love-chip chip-5" data-note-idx="4">I'm so lucky to have you 😊</span>
+          <span class="love-chip chip-6" data-note-idx="5">My favourite person forever 💕</span>
+
+          <!-- Interactive Fairy-Light Crystal Love Jar -->
+          <button class="bouquet-tap-btn jar-tap-btn" id="bouquetTapBtn" type="button" aria-label="Tap the love jar to pull a note">
+            <span class="bouquet-pulse-ring" aria-hidden="true"></span>
+            <span class="bouquet-tap-tag" id="bouquetTapTag">Tap the jar ✨</span>
+
+            <svg class="jar-svg" viewBox="0 0 240 270">
+              <defs>
+                <linearGradient id="jarGlass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.92)" />
+                  <stop offset="50%" stop-color="rgba(255, 224, 238, 0.45)" />
+                  <stop offset="100%" stop-color="rgba(255, 194, 224, 0.72)" />
+                </linearGradient>
+                <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f8dc8c" />
+                  <stop offset="50%" stop-color="#d89734" />
+                  <stop offset="100%" stop-color="#ffe7a6" />
+                </linearGradient>
+                <radialGradient id="jarInnerGlow" cx="50%" cy="58%" r="55%">
+                  <stop offset="0%" stop-color="rgba(255, 214, 130, 0.65)" />
+                  <stop offset="65%" stop-color="rgba(255, 132, 182, 0.25)" />
+                  <stop offset="100%" stop-color="transparent" />
+                </radialGradient>
+              </defs>
+
+              <!-- Soft shadow -->
+              <ellipse cx="120" cy="248" rx="68" ry="11" fill="rgba(162, 38, 88, 0.16)" />
+
+              <!-- Cork & Gold Collar -->
+              <rect x="82" y="22" width="76" height="22" rx="7" fill="#e5b98b" stroke="#c8925b" stroke-width="1.5" />
+              <rect x="74" y="40" width="92" height="16" rx="7" fill="url(#goldRim)" stroke="#fff" stroke-width="1.5" />
+
+              <!-- Glass Jar Body -->
+              <path d="M78 56 H162 L176 82 Q184 94 184 112 V214 Q184 240 156 240 H84 Q56 240 56 214 V112 Q56 94 64 82 Z"
+                    fill="url(#jarGlass)" stroke="rgba(255, 255, 255, 0.95)" stroke-width="3" />
+
+              <!-- Warm Inner Glow -->
+              <ellipse class="jar-glow-core" cx="120" cy="156" rx="58" ry="74" fill="url(#jarInnerGlow)" />
+
+              <!-- Folded Love Scrolls & Floating Hearts Inside -->
+              <g class="jar-contents">
+                <!-- Rolled scrolls -->
+                <g transform="translate(88, 198) rotate(-14)">
+                  <rect x="-18" y="-8" width="36" height="16" rx="6" fill="#fff8f2" stroke="#f0b4c8" stroke-width="1.5" />
+                  <rect x="-3" y="-8" width="6" height="16" fill="#ff6b9d" />
+                </g>
+                <g transform="translate(148, 202) rotate(16)">
+                  <rect x="-18" y="-8" width="36" height="16" rx="6" fill="#fff5fa" stroke="#e4b8ff" stroke-width="1.5" />
+                  <rect x="-3" y="-8" width="6" height="16" fill="#b788ff" />
+                </g>
+                <g transform="translate(118, 212) rotate(4)">
+                  <rect x="-19" y="-8" width="38" height="16" rx="6" fill="#fffaf0" stroke="#f3c57a" stroke-width="1.5" />
+                  <rect x="-3" y="-8" width="6" height="16" fill="#e34582" />
+                </g>
+
+                <!-- Floating Hearts Inside Jar -->
+                <path class="jar-heart jh1" d="M96 154 C96 154 83 145 83 137 C83 132 87 129 91 129 C93.5 129 95.3 131 96 133 C96.7 131 98.5 129 101 129 C105 129 109 132 109 137 C109 145 96 154 96 154 Z" fill="#ff5c96" />
+                <path class="jar-heart jh2" d="M144 140 C144 140 132 132 132 125 C132 121 135 118 139 118 C141.3 118 143 119.5 144 121.5 C145 119.5 146.7 118 149 118 C153 118 156 121 156 125 C156 132 144 140 144 140 Z" fill="#ff8db8" />
+                <path class="jar-heart jh3" d="M118 176 C118 176 107 169 107 162 C107 158 110 155 113.5 155 C115.5 155 117 156.5 118 158 C119 156.5 120.5 155 122.5 155 C126 155 129 158 129 162 C129 169 118 176 118 176 Z" fill="#e03172" />
+
+                <!-- Glowing Fairy Lights Inside -->
+                <circle class="jar-spark js1" cx="84" cy="112" r="4" fill="#fff099" />
+                <circle class="jar-spark js2" cx="152" cy="108" r="3.5" fill="#fff099" />
+                <circle class="jar-spark js3" cx="122" cy="122" r="4.5" fill="#ffe680" />
+                <circle class="jar-spark js4" cx="98" cy="180" r="3.5" fill="#fff099" />
+                <circle class="jar-spark js5" cx="148" cy="172" r="4" fill="#ffe680" />
+              </g>
+
+              <!-- Glass Highlight Reflections -->
+              <path d="M72 96 Q68 105 68 122 V206" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="5" stroke-linecap="round" />
+              <path d="M168 110 V180" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Satin Ribbon & Bow around Jar Neck -->
+              <rect x="70" y="57" width="100" height="10" rx="5" fill="#ea3f7b" />
+              <g transform="translate(120, 62)">
+                <path d="M-4,3 L-18,32 L-7,27 L-1,5 Z" fill="#c91e5b" />
+                <path d="M4,3 L18,32 L7,27 L1,5 Z" fill="#b3164d" />
+                <path d="M0,0 C-20,-15 -34,-3 -25,11 C-18,19 -5,9 0,3 Z" fill="#ff528e" />
+                <path d="M0,0 C20,-15 34,-3 25,11 C18,19 5,9 0,3 Z" fill="#e63573" />
+                <circle cx="0" cy="2" r="6.5" fill="#ffd873" />
+              </g>
+
+              <!-- Little Tag on Jar -->
+              <rect x="92" y="102" width="56" height="22" rx="11" fill="rgba(255,255,255,0.88)" stroke="rgba(217,160,75,0.65)" stroke-width="1.2" />
+              <text x="120" y="117" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ad1c52" letter-spacing="0.8">FOR HUMA</text>
+            </svg>
+          </button>
+        </div>
+
+        <button class="btn-love is-hidden" id="bouquetContinueBtn" type="button">Unlock Your Memories ✨ →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 6: LUXURY MEMORY VAULT (3D FLIP + UNVEIL) ==================== -->
+    <section class="step-screen" data-step="moments" aria-label="Our Memory Vault">
+      <div class="glass-card screen-card moments-card">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <span class="luxury-kicker">📸 LUXURY MEMORY VAULT 📸</span>
+        <h1 class="foil-title script-title">Our Sweet Memories</h1>
+        <p class="screen-sub" id="memoriesPrompt">Har card par tap karke sab 6 yaadein unlock karo ✨</p>
+
+        <!-- 3D Tilt & Flip Showcase Card -->
+        <div class="vault-stage">
+          <div class="vault-card-3d" id="vaultCard3d">
+            <!-- Front Face -->
+            <div class="vault-face vault-front">
+              <div class="vault-photo-frame">
+                <img id="vaultPhoto" src="assets/images/huma-1.jpg" alt="Memory with Huma" decoding="async" />
+                <!-- Frosted Mystery Veil (shown until unveiled) -->
+                <div class="mystery-veil" id="mysteryVeil">
+                  <div class="veil-ring">
+                    <span class="veil-heart">💖</span>
+                  </div>
+                  <p class="veil-title" id="veilTitle">Memory #1</p>
+                  <span class="veil-cta">Tap to unveil ✨</span>
+                </div>
+              </div>
+              <div class="vault-front-foot">
+                <p class="vault-caption" id="vaultCaption">Tap to unveil this memory ✨</p>
+                <span class="flip-tip is-hidden" id="flipTip">Tap card to read secret note ↻</span>
+              </div>
+            </div>
+
+            <!-- Back Face (Secret Note) -->
+            <div class="vault-face vault-back">
+              <span class="back-stamp">💗 MEMORY NOTE</span>
+              <h3 class="back-heading" id="backHeading">Memory #1</h3>
+              <p class="back-secret-text" id="backSecretText"></p>
+              <div class="back-actions">
+                <button class="btn-soft btn-sm" id="flipBackBtn" type="button">↺ Back to photo</button>
+                <button class="btn-soft btn-sm" id="zoomVaultBtn" type="button">🔍 Full View</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Memory Orbs Strip (6 Orbs) + Navigation -->
+        <div class="memory-orbs" id="memoryOrbs" aria-label="Memory selector"></div>
+
+        <div class="deck-actions">
+          <button class="btn-soft btn-sm" id="prevPhotoBtn" type="button">← Prev</button>
+          <button class="btn-love btn-sm" id="nextPhotoBtn" type="button">Next Memory →</button>
+        </div>
+
+        <!-- Luxury Milestone Plaque (Revealed once all 6 memories are unlocked!) -->
+        <div class="milestone-plaque is-hidden" id="journeyCard">
+          <p class="milestone-kicker">✨ ALL MEMORIES UNLOCKED — SINCE 3 NOV 2023 ✨</p>
+          <div class="journey-grid">
+            <div class="j-cell"><strong data-unit="years">3</strong><span>Years</span></div>
+            <div class="j-cell"><strong data-unit="months">37</strong><span>Months</span></div>
+            <div class="j-cell"><strong data-unit="days">1133</strong><span>Days</span></div>
+            <div class="j-cell"><strong data-unit="hours">27192</strong><span>Hours</span></div>
+            <div class="j-cell"><strong data-unit="minutes">1631520</strong><span>Mins</span></div>
+            <div class="j-cell"><strong data-unit="seconds">97891200</strong><span>Secs</span></div>
+          </div>
+          <p class="journey-line-quote">“I'd choose you in every lifetime, Huma.” 🫂❤️</p>
+        </div>
+
+        <button class="btn-love is-hidden" id="momentsContinueBtn" type="button">Open My Heart Letter 💌 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 7: WAX-SEALED GOLD ENVELOPE & LETTER ==================== -->
+    <section class="step-screen" data-step="letter" aria-label="A Message From My Heart">
+      <div class="glass-card screen-card letter-screen-inner">
+        <div class="card-sheen" aria-hidden="true"></div>
+        <span class="luxury-kicker">💌 SEALED WITH LOVE 💌</span>
+        <h1 class="foil-title script-title">A Message From My Heart</h1>
+
+        <div class="envelope-stage" id="envelopeStage">
+          <button class="gold-envelope" id="goldEnvelope" type="button" aria-label="Tap wax seal to open envelope">
+            <div class="env-back"></div>
+            <div class="env-letter-peek"><span>For Huma 💗</span></div>
+            <div class="env-pocket"></div>
+            <div class="env-flap"></div>
+            <div class="env-seal">💗</div>
+          </button>
+          <p class="tap-hint" id="envTapHint">TAP THE HEART SEAL TO OPEN</p>
+        </div>
+
+        <div class="stationery-wrap is-hidden" id="stationeryWrap">
+          <div class="stationery-card" id="stationeryCard">
+            <span class="stationery-heart-badge" aria-hidden="true">💗</span>
+
+            <div class="letter-scroll" id="letterScroll">
+              <div class="typed-letter" id="typedLetter"></div>
+              <span class="type-cursor" id="typeCursor" aria-hidden="true">|</span>
+            </div>
+
+            <svg class="bunnies-sticker" viewBox="0 0 90 70" aria-hidden="true">
+              <ellipse cx="30" cy="48" rx="16" ry="15" fill="#fff" stroke="#e9d7df" stroke-width="1.5" />
+              <ellipse cx="23" cy="24" rx="5" ry="14" transform="rotate(-8 23 24)" fill="#fff" stroke="#e9d7df" stroke-width="1.5" />
+              <ellipse cx="35" cy="24" rx="5" ry="14" transform="rotate(8 35 24)" fill="#fff" stroke="#e9d7df" stroke-width="1.5" />
+              <ellipse cx="23" cy="25" rx="2.5" ry="8" transform="rotate(-8 23 25)" fill="#ffc2d6" />
+              <ellipse cx="35" cy="25" rx="2.5" ry="8" transform="rotate(8 35 25)" fill="#ffc2d6" />
+              <circle cx="25" cy="44" r="1.8" fill="#5b3b4a" /><circle cx="35" cy="44" r="1.8" fill="#5b3b4a" />
+              <ellipse cx="22" cy="48" rx="3" ry="1.8" fill="#ff9ebb" opacity="0.7" />
+              <ellipse cx="38" cy="48" rx="3" ry="1.8" fill="#ff9ebb" opacity="0.7" />
+
+              <ellipse cx="60" cy="49" rx="16" ry="15" fill="#fff7fa" stroke="#e9d7df" stroke-width="1.5" />
+              <ellipse cx="53" cy="25" rx="5" ry="14" transform="rotate(-8 53 25)" fill="#fff7fa" stroke="#e9d7df" stroke-width="1.5" />
+              <ellipse cx="65" cy="25" rx="5" ry="14" transform="rotate(8 65 25)" fill="#fff7fa" stroke="#e9d7df" stroke-width="1.5" />
+              <ellipse cx="53" cy="26" rx="2.5" ry="8" transform="rotate(-8 53 26)" fill="#ffc2d6" />
+              <ellipse cx="65" cy="26" rx="2.5" ry="8" transform="rotate(8 65 26)" fill="#ffc2d6" />
+              <circle cx="55" cy="45" r="1.8" fill="#5b3b4a" /><circle cx="65" cy="45" r="1.8" fill="#5b3b4a" />
+              <ellipse cx="52" cy="49" rx="3" ry="1.8" fill="#ff9ebb" opacity="0.7" />
+              <ellipse cx="68" cy="49" rx="3" ry="1.8" fill="#ff9ebb" opacity="0.7" />
+              <path d="M45 55 C45 55 39 50 39 46 C39 44 41 42 43 42 C44 42 44.7 43 45 44 C45.3 43 46 42 47 42 C49 42 51 44 51 46 C51 50 45 55 45 55 Z" fill="#ff4d79" />
+            </svg>
+          </div>
+
+          <div class="letter-actions">
+            <button class="btn-soft btn-sm" id="skipTypeBtn" type="button">Reveal full letter ✨</button>
+            <button class="btn-love is-hidden" id="letterContinueBtn" type="button">One Final Surprise 🎁 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 8: 5-TAP MYSTERY GIFT BOX & GRAND FINALE ==================== -->
+    <section class="step-screen" data-step="finale" aria-label="One Last Thing">
+      <div class="glass-card screen-card">
+        <div class="card-sheen" aria-hidden="true"></div>
+
+        <div class="gift-phase" id="giftPhase">
+          <span class="luxury-kicker">🎁 ALMOST THERE 🎁</span>
+          <h1 class="foil-title script-title">One Last Thing...</h1>
+          <p class="screen-sub" id="giftPrompt">Tap the mystery box 5 times to unwrap it ✨</p>
+
+          <button class="gift-box-btn" id="giftBoxBtn" type="button" aria-label="Tap the gift box">
+            <span class="gift-glow-aura" id="giftGlowAura" aria-hidden="true"></span>
+            <span class="gift-tap-badge" id="giftTapBadge">0 / 5</span>
+            <svg class="gift-box-svg" viewBox="0 0 180 180">
+              <defs>
+                <linearGradient id="giftPink" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffd1e2" />
+                  <stop offset="100%" stop-color="#ff85b1" />
+                </linearGradient>
+                <linearGradient id="giftRibbon" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffe18c" />
+                  <stop offset="50%" stop-color="#f4b63f" />
+                  <stop offset="100%" stop-color="#d48817" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="90" cy="158" rx="56" ry="10" fill="rgba(180, 60, 105, 0.14)" />
+              <rect x="38" y="78" width="104" height="76" rx="12" fill="url(#giftPink)" stroke="#fff" stroke-width="2.5" />
+              <rect x="81" y="78" width="18" height="76" fill="url(#giftRibbon)" />
+              <g class="gift-lid">
+                <rect x="30" y="54" width="120" height="28" rx="9" fill="#ffb3cf" stroke="#fff" stroke-width="2.5" />
+                <rect x="81" y="54" width="18" height="28" fill="url(#giftRibbon)" />
+                <path d="M90 54 C64 26 42 40 58 54 Z" fill="url(#giftRibbon)" />
+                <path d="M90 54 C116 26 138 40 122 54 Z" fill="url(#giftRibbon)" />
+                <circle cx="90" cy="52" r="8" fill="#f7c852" />
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <div class="finale-celebration is-hidden" id="finaleCelebration">
+          <div class="finale-card-box">
+            <div class="hbd-bunting" aria-hidden="true">
+              <span class="flag f-pink">H</span>
+              <span class="flag f-lav">B</span>
+              <span class="flag f-mint">D</span>
+            </div>
+
+            <svg class="finale-buddies-svg" viewBox="0 0 260 175" role="img" aria-label="Cute bunny and bear holding a birthday cake">
+              <ellipse cx="130" cy="160" rx="92" ry="9" fill="rgba(180, 60, 105, 0.12)" />
+              <g class="buddy-left">
+                <ellipse cx="66" cy="42" rx="9" ry="26" transform="rotate(-10 66 42)" fill="#fff" stroke="#eadbe2" stroke-width="2" />
+                <ellipse cx="88" cy="40" rx="9" ry="26" transform="rotate(8 88 40)" fill="#fff" stroke="#eadbe2" stroke-width="2" />
+                <ellipse cx="66" cy="44" rx="4.5" ry="16" transform="rotate(-10 66 44)" fill="#ffb9d0" />
+                <ellipse cx="88" cy="42" rx="4.5" ry="16" transform="rotate(8 88 42)" fill="#ffb9d0" />
+                <ellipse cx="77" cy="122" rx="28" ry="28" fill="#fff" stroke="#eadbe2" stroke-width="2" />
+                <ellipse cx="77" cy="84" rx="34" ry="30" fill="#fff" stroke="#eadbe2" stroke-width="2" />
+                <circle cx="65" cy="82" r="3.5" fill="#462d36" />
+                <circle cx="89" cy="82" r="3.5" fill="#462d36" />
+                <ellipse cx="58" cy="90" rx="6" ry="3.5" fill="#ff98ba" opacity="0.65" />
+                <ellipse cx="96" cy="90" rx="6" ry="3.5" fill="#ff98ba" opacity="0.65" />
+                <path d="M73 89 Q77 95 81 89" stroke="#e25284" stroke-width="2.4" fill="none" stroke-linecap="round" />
+              </g>
+              <g class="buddy-right">
+                <circle cx="152" cy="60" r="12" fill="#9c6444" />
+                <circle cx="204" cy="60" r="12" fill="#9c6444" />
+                <ellipse cx="178" cy="122" rx="28" ry="28" fill="#a86d4c" />
+                <ellipse cx="178" cy="86" rx="34" ry="30" fill="#a86d4c" />
+                <ellipse cx="178" cy="94" rx="13" ry="10" fill="#f3d4be" />
+                <circle cx="166" cy="82" r="3.5" fill="#2c1b12" />
+                <circle cx="190" cy="82" r="3.5" fill="#2c1b12" />
+                <ellipse cx="178" cy="90" rx="4" ry="2.8" fill="#2c1b12" />
+                <path d="M174 94 Q178 98 182 94" stroke="#2c1b12" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <g transform="translate(96, 108)">
+                <rect x="4" y="16" width="56" height="28" rx="8" fill="#ff7ca8" />
+                <path d="M4 22 Q14 29 24 22 Q34 29 44 22 Q54 29 60 22 V16 Q60 11 54 11 H10 Q4 11 4 16 Z" fill="#fff7fa" />
+                <rect x="29" y="-2" width="5" height="13" rx="2.5" fill="#ffd86b" />
+                <path class="svg-flame" d="M31.5 -12 C35 -8 35 -3 31.5 -1 C28 -3 28 -8 31.5 -12 Z" fill="#ff9e2c" />
+              </g>
+            </svg>
+          </div>
+
+          <h2 class="foil-title script-finale">Lots of love for you ❤️</h2>
+          <p class="finale-sub">Once again, Happy Birthday Huma! 🎂</p>
+          <p class="finale-dua">🤲🏻 May Allah bless you with endless happiness, health, and success — today and always.</p>
+
+          <div class="finale-btn-row">
+            <button class="btn-soft" id="replayBtn" type="button">↻ Replay Journey</button>
+            <button class="btn-love" id="openVideoWishBtn" type="button">🎥 Record a video wish</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Photo Zoom Modal -->
+  <div class="modal-backdrop is-hidden" id="photoModal" role="dialog" aria-modal="true" aria-label="Memory preview">
+    <div class="modal-card photo-modal-card">
+      <button class="modal-close" id="closePhotoModal" type="button" aria-label="Close">✕</button>
+      <img id="modalPhotoImg" alt="Huma memory" />
+      <p id="modalPhotoCaption"></p>
+    </div>
+  </div>
+
+  <!-- Video Wish Modal -->
+  <div class="modal-backdrop is-hidden" id="videoWishModal" role="dialog" aria-modal="true" aria-label="Record a video wish">
+    <div class="modal-card video-modal-card">
+      <button class="modal-close" id="closeVideoModal" type="button" aria-label="Close">✕</button>
+      <h3 class="script-modal-title">🎥 Record a video wish</h3>
+      <p class="modal-sub">Camera aur mic se ek chhoti si yaad record karo (max 60s). 💾</p>
+      <div class="video-controls">
+        <button class="btn-love" id="recordBtn" type="button">🎥 Start recording</button>
+        <button class="btn-soft" id="saveVideoBtn" type="button" disabled>💾 Download again</button>
+      </div>
+      <div class="video-status" id="videoStatus" role="status" aria-live="polite">
+        Ready when you are — maximum 60 seconds.
+      </div>
+      <div class="video-stage" id="liveStage">
+        <video id="liveVideo" autoplay playsinline muted data-mirror="true"></video>
+      </div>
+      <div class="video-stage" id="savedStage">
+        <video id="savedVideo" controls playsinline></video>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
