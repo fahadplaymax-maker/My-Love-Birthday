@@ -38,32 +38,52 @@
     },
   ];
 
-  const LETTER_TEXT = `To My Favourite Person, My Beautiful Huma! ❤️🥹
-
-Happy Birthday, Meri Jaan! 🎀🎂
-
-Today isn't just your birthday; it's the day Allah blessed this world with someone who would one day become the most beautiful part of my life. ❤️🌍
-
-Huma, tum meri zindagi ka woh khoobsurat ehsaas ho jise main lafzon mein kabhi mukammal bayan nahi kar sakta. Tumhari ek muskurahat mere poore din ko khoobsurat bana deti hai, aur tumhari awaaz mere dil ko woh sukoon deti hai jo duniya ki kisi aur cheez mein nahi milta. 🥹🫀
-
-You are my favourite thought in the morning, my sweetest feeling throughout the day, and my most beautiful prayer before I sleep. 🌙💕
-
-Meri jaan, meri dua hai ke Allah tumhari zindagi ka har aane wala din pehle se zyada khoobsurat banaye. Tumhari aankhon mein kabhi gham ke aansu na hon, tumhare chehre ki muskurahat kabhi kam na ho, aur tumhein zindagi ki har woh khushi naseeb ho jiski tum haqdar ho. Ameen! 🤲🏻🤍
-
-Main yeh wada nahi karta ke zindagi mein kabhi mushkilein nahi aayengi, lekin itna wada zaroor karta hoon ke main har mushkil mein tumhara saath dene ki poori koshish karunga. 🫂❤️
-
-If I could give you one thing in this world, I would give you the ability to see yourself through my eyes, so you could understand how precious, beautiful, and irreplaceable you are to me. 🥺💗
-
-I loved you yesterday, I love you even more today, and I hope to spend every tomorrow finding new reasons to love you. ❤️🦋
-
-Happy Birthday, Meri Huma! 🎂
-Happy Birthday, Meri Jaan! ❤️
-Happy Birthday, Meri Sabse Khoobsurat Dua! 🤲🏻
-
-I love you beyond words, beyond distance, and beyond what any message could ever express. 🥹❤️
-
-Forever yours,
-Your Special Someone ❤️🌍`;
+  const LETTER_BLOCKS = [
+    {
+      type: "salutation",
+      text: "To My Favourite Person, My Beautiful Huma! ❤️🥹",
+    },
+    {
+      type: "lead",
+      text: "Happy Birthday, Meri Jaan! 🎀🎂",
+    },
+    {
+      type: "para",
+      text: "Today isn't just your birthday; it's the day Allah blessed this world with someone who would one day become the most beautiful part of my life. ❤️🌍",
+    },
+    {
+      type: "para",
+      text: "Huma, tum meri zindagi ka woh khoobsurat ehsaas ho jise main lafzon mein kabhi mukammal bayan nahi kar sakta. Tumhari ek muskurahat mere poore din ko khoobsurat bana deti hai, aur tumhari awaaz mere dil ko woh sukoon deti hai jo duniya ki kisi aur cheez mein nahi milta. 🥹🫀",
+    },
+    {
+      type: "quote",
+      text: "You are my favourite thought in the morning, my sweetest feeling throughout the day, and my most beautiful prayer before I sleep. 🌙💕",
+    },
+    {
+      type: "para",
+      text: "Meri jaan, meri dua hai ke Allah tumhari zindagi ka har aane wala din pehle se zyada khoobsurat banaye. Tumhari aankhon mein kabhi gham ke aansu na hon, tumhare chehre ki muskurahat kabhi kam na ho, aur tumhein zindagi ki har woh khushi naseeb ho jiski tum haqdar ho. Ameen! 🤲🏻🤍",
+    },
+    {
+      type: "para",
+      text: "Main yeh wada nahi karta ke zindagi mein kabhi mushkilein nahi aayengi, lekin itna wada zaroor karta hoon ke main har mushkil mein tumhara saath dene ki poori koshish karunga. 🫂❤️",
+    },
+    {
+      type: "quote",
+      text: "If I could give you one thing in this world, I would give you the ability to see yourself through my eyes, so you could understand how precious, beautiful, and irreplaceable you are to me. 🥺💗",
+    },
+    {
+      type: "para",
+      text: "I loved you yesterday, I love you even more today, and I hope to spend every tomorrow finding new reasons to love you. ❤️🦋",
+    },
+    {
+      type: "stanza",
+      text: "Happy Birthday, Meri Huma! 🎂\nHappy Birthday, Meri Jaan! ❤️\nHappy Birthday, Meri Sabse Khoobsurat Dua! 🤲🏻",
+    },
+    {
+      type: "para",
+      text: "I love you beyond words, beyond distance, and beyond what any message could ever express. 🥹❤️",
+    },
+  ];
 
   let currentStep = "lock";
   let sfxCtx = null;
@@ -725,23 +745,57 @@ Your Special Someone ❤️🌍`;
     });
   }
 
-  /* -------------------- STEP 5: TAP-TO-BLOOM ROSE BOUQUET -------------------- */
+  /* -------------------- STEP 5: TAP-TO-OPEN LOVE JAR & CHITTIYAN -------------------- */
   const bouquetTapBtn = document.getElementById("bouquetTapBtn");
   const bouquetPrompt = document.getElementById("bouquetPrompt");
   const bouquetTapTag = document.getElementById("bouquetTapTag");
   const bouquetContinueBtn = document.getElementById("bouquetContinueBtn");
+  const jarLaunchChitti = document.getElementById("jarLaunchChitti");
+  const jarScrollItems = Array.from(document.querySelectorAll(".jar-scroll-item"));
   const loveChips = Array.from(document.querySelectorAll(".love-chip"));
   const BOUQUET_SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  let jarCapOpened = false;
   let bloomedNotes = 0;
 
   if (bouquetTapBtn) {
     bouquetTapBtn.addEventListener("click", () => {
+      const rect = bouquetTapBtn.getBoundingClientRect();
+      const mouthX = rect.left + rect.width / 2;
+      const mouthY = rect.top + 56;
+
+      // 1st tap: Pop open the Jar Cap!
+      if (!jarCapOpened) {
+        jarCapOpened = true;
+        bouquetTapBtn.classList.add("cap-open");
+        bouquetTapBtn.classList.remove("is-blooming");
+        void bouquetTapBtn.offsetWidth;
+        bouquetTapBtn.classList.add("is-blooming");
+
+        playPopSound(540);
+        playChime();
+        burst(55, mouthX, mouthY);
+        rainPetals(14);
+
+        if (bouquetTapTag) bouquetTapTag.textContent = "Pull Chitti (0/6) 💌";
+        if (bouquetPrompt) bouquetPrompt.textContent = "Cap khul gaya! Ab jar par tap karke chittiyan nikalo 💌✨";
+        return;
+      }
+
       if (bloomedNotes >= loveChips.length) return;
 
-      const chip = loveChips[bloomedNotes];
+      const idx = bloomedNotes;
+      const chip = loveChips[idx];
       if (chip) chip.classList.add("is-bloomed");
+      const innerScroll = jarScrollItems[idx];
+      if (innerScroll) innerScroll.classList.add("is-pulled");
 
-      playNote(BOUQUET_SCALE[bloomedNotes % BOUQUET_SCALE.length]);
+      if (jarLaunchChitti) {
+        jarLaunchChitti.classList.remove("is-launching");
+        void jarLaunchChitti.offsetWidth;
+        jarLaunchChitti.classList.add("is-launching");
+      }
+
+      playNote(BOUQUET_SCALE[idx % BOUQUET_SCALE.length]);
       bloomedNotes++;
       updateStepBadge();
 
@@ -749,19 +803,19 @@ Your Special Someone ❤️🌍`;
       void bouquetTapBtn.offsetWidth;
       bouquetTapBtn.classList.add("is-blooming");
 
-      const rect = bouquetTapBtn.getBoundingClientRect();
-      burst(24, rect.left + rect.width / 2, rect.top + rect.height * 0.42);
-      rainPetals(16);
+      burst(32, mouthX, mouthY - 12);
+      rainPetals(18);
 
       if (bloomedNotes < loveChips.length) {
-        if (bouquetTapTag) bouquetTapTag.textContent = `Tap again (${bloomedNotes}/6) ✨`;
-        if (bouquetPrompt) bouquetPrompt.textContent = `${loveChips.length - bloomedNotes} aur pyaare notes jar mein hain — tap karte raho ✨`;
+        if (bouquetTapTag) bouquetTapTag.textContent = `Pull Chitti (${bloomedNotes}/6) 💌`;
+        if (bouquetPrompt) bouquetPrompt.textContent = `${loveChips.length - bloomedNotes} aur pyaari chittiyan andar hain — tap karo ✨`;
       } else {
         bouquetTapBtn.classList.add("all-bloomed");
-        if (bouquetPrompt) bouquetPrompt.textContent = "Sab 6 love notes nikal aaye, Huma! 💌💗";
+        if (bouquetPrompt) bouquetPrompt.textContent = "Sab 6 love chittiyan nikal aayin, Huma! 💌💗";
         window.setTimeout(() => {
           playChime();
-          rainPetals(28);
+          rainPetals(30);
+          burst(65, mouthX, mouthY - 24);
           if (bouquetContinueBtn) bouquetContinueBtn.classList.remove("is-hidden");
         }, 420);
       }
@@ -1021,59 +1075,163 @@ Your Special Someone ❤️🌍`;
   const goldEnvelope = document.getElementById("goldEnvelope");
   const stationeryWrap = document.getElementById("stationeryWrap");
   const typedLetter = document.getElementById("typedLetter");
-  const typeCursor = document.getElementById("typeCursor");
   const letterScroll = document.getElementById("letterScroll");
+  const letterFooter = document.getElementById("letterFooter");
   const skipTypeBtn = document.getElementById("skipTypeBtn");
   const letterContinueBtn = document.getElementById("letterContinueBtn");
 
   let envelopeOpened = false;
   let typeTimer = null;
-  let typeIndex = 0;
+  let blockIndex = 0;
+  let charIndex = 0;
+  let activeBlockEl = null;
+  let activeTextEl = null;
+  let activeChars = [];
+  let userScrolledLetter = false;
+
+  if (letterScroll) {
+    letterScroll.addEventListener("scroll", () => {
+      const distanceFromBottom = letterScroll.scrollHeight - letterScroll.scrollTop - letterScroll.clientHeight;
+      userScrolledLetter = distanceFromBottom > 48;
+    });
+  }
+
+  function createCursorEl() {
+    const cursor = document.createElement("span");
+    cursor.className = "type-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    cursor.textContent = "|";
+    return cursor;
+  }
+
+  const cursorEl = createCursorEl();
+
+  function createLetterBlockElement(block) {
+    const el = document.createElement(block.type === "quote" ? "blockquote" : "p");
+    el.className = `letter-block letter-${block.type}`;
+    if (block.type === "stanza") {
+      el.style.whiteSpace = "pre-line";
+    }
+    const textSpan = document.createElement("span");
+    el.appendChild(textSpan);
+    return { el, textSpan };
+  }
+
+  function scrollLetterToBottomIfNeeded() {
+    if (!letterScroll || userScrolledLetter) return;
+    letterScroll.scrollTop = letterScroll.scrollHeight;
+  }
+
+  function showLetterCompleteUI() {
+    cursorEl.remove();
+    if (letterFooter) letterFooter.classList.remove("is-hidden");
+    if (skipTypeBtn) skipTypeBtn.classList.add("is-hidden");
+    if (letterContinueBtn) letterContinueBtn.classList.remove("is-hidden");
+  }
 
   function finishTyping() {
     if (typeTimer) {
       window.clearTimeout(typeTimer);
       typeTimer = null;
     }
-    if (typedLetter) typedLetter.textContent = LETTER_TEXT;
-    if (typeCursor) typeCursor.classList.add("is-hidden");
-    if (skipTypeBtn) skipTypeBtn.classList.add("is-hidden");
-    if (letterContinueBtn) letterContinueBtn.classList.remove("is-hidden");
+    if (typedLetter) {
+      typedLetter.innerHTML = "";
+      LETTER_BLOCKS.forEach((block) => {
+        const { el, textSpan } = createLetterBlockElement(block);
+        textSpan.textContent = block.text;
+        typedLetter.appendChild(el);
+      });
+    }
+    showLetterCompleteUI();
   }
 
   function stepTypewriter() {
     if (!typedLetter) return;
-    if (typeIndex >= LETTER_TEXT.length) {
-      finishTyping();
+    if (blockIndex >= LETTER_BLOCKS.length) {
+      showLetterCompleteUI();
+      scrollLetterToBottomIfNeeded();
       return;
     }
-    typedLetter.textContent += LETTER_TEXT[typeIndex];
-    typeIndex++;
-    if (letterScroll) letterScroll.scrollTop = letterScroll.scrollHeight;
 
-    const ch = LETTER_TEXT[typeIndex - 1];
-    const delay = ch === "\n" ? 85 : ch === "." || ch === "!" ? 50 : 15;
-    typeTimer = window.setTimeout(stepTypewriter, delay);
+    if (!activeBlockEl) {
+      const block = LETTER_BLOCKS[blockIndex];
+      const created = createLetterBlockElement(block);
+      activeBlockEl = created.el;
+      activeTextEl = created.textSpan;
+      activeChars = Array.from(block.text);
+      charIndex = 0;
+      typedLetter.appendChild(activeBlockEl);
+      activeBlockEl.appendChild(cursorEl);
+    }
+
+    if (charIndex < activeChars.length) {
+      const ch = activeChars[charIndex];
+      activeTextEl.textContent += ch;
+      charIndex++;
+      scrollLetterToBottomIfNeeded();
+      const delay = ch === "\n" ? 95 : ch === "." || ch === "!" ? 52 : 14;
+      typeTimer = window.setTimeout(stepTypewriter, delay);
+    } else {
+      activeBlockEl = null;
+      activeTextEl = null;
+      activeChars = [];
+      blockIndex++;
+      typeTimer = window.setTimeout(stepTypewriter, 150);
+    }
+  }
+
+  let jarOpenTimers = [];
+
+  function clearJarOpenTimers() {
+    jarOpenTimers.forEach((id) => window.clearTimeout(id));
+    jarOpenTimers = [];
   }
 
   if (goldEnvelope) {
     goldEnvelope.addEventListener("click", () => {
       if (envelopeOpened) return;
       envelopeOpened = true;
+      clearJarOpenTimers();
       goldEnvelope.classList.add("is-opening");
-      playChime();
+      playPopSound(540);
 
       const rect = goldEnvelope.getBoundingClientRect();
-      burst(80, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      const mouthX = rect.left + rect.width / 2;
+      const mouthY = rect.top + 52;
+      burst(55, mouthX, mouthY);
 
-      window.setTimeout(() => {
-        if (envelopeStage) envelopeStage.classList.add("is-hidden");
-        if (stationeryWrap) stationeryWrap.classList.remove("is-hidden");
-        typeIndex = 0;
-        if (typedLetter) typedLetter.textContent = "";
-        if (typeCursor) typeCursor.classList.remove("is-hidden");
-        stepTypewriter();
-      }, 920);
+      jarOpenTimers.push(
+        window.setTimeout(() => {
+          playChime();
+          burst(65, mouthX, mouthY - 36);
+          rainPetals(10);
+        }, 340)
+      );
+
+      jarOpenTimers.push(
+        window.setTimeout(() => {
+          if (envelopeStage) envelopeStage.classList.add("is-leaving");
+        }, 1040)
+      );
+
+      jarOpenTimers.push(
+        window.setTimeout(() => {
+          if (envelopeStage) {
+            envelopeStage.classList.add("is-hidden");
+            envelopeStage.classList.remove("is-leaving");
+          }
+          if (stationeryWrap) stationeryWrap.classList.remove("is-hidden");
+          blockIndex = 0;
+          charIndex = 0;
+          activeBlockEl = null;
+          activeTextEl = null;
+          activeChars = [];
+          userScrolledLetter = false;
+          if (typedLetter) typedLetter.innerHTML = "";
+          if (letterFooter) letterFooter.classList.add("is-hidden");
+          stepTypewriter();
+        }, 1320)
+      );
     });
   }
 
@@ -1085,8 +1243,11 @@ Your Special Someone ❤️🌍`;
   const giftBoxBtn = document.getElementById("giftBoxBtn");
   const giftGlowAura = document.getElementById("giftGlowAura");
   const giftTapBadge = document.getElementById("giftTapBadge");
+  const giftTapPill = document.getElementById("giftTapPill");
+  const giftGems = Array.from(document.querySelectorAll("#giftGems .gift-gem"));
   const giftPrompt = document.getElementById("giftPrompt");
   const finaleCelebration = document.getElementById("finaleCelebration");
+  const finaleShowcaseBtn = document.getElementById("finaleShowcaseBtn");
   const replayBtn = document.getElementById("replayBtn");
   const openVideoWishBtn = document.getElementById("openVideoWishBtn");
   const videoWishModal = document.getElementById("videoWishModal");
@@ -1094,13 +1255,24 @@ Your Special Someone ❤️🌍`;
 
   const GIFT_TARGET = 5;
   let giftTaps = 0;
+  let giftUnwrapTimer = null;
+  let finaleWaveTimer = null;
+
+  function syncGiftUI() {
+    if (giftTapBadge) giftTapBadge.textContent = `${giftTaps} / ${GIFT_TARGET}`;
+    if (giftGlowAura) giftGlowAura.style.setProperty("--glow", String(0.2 + (giftTaps / GIFT_TARGET) * 0.8));
+    if (giftBoxBtn) giftBoxBtn.dataset.taps = String(giftTaps);
+    giftGems.forEach((gem, idx) => gem.classList.toggle("is-lit", idx < giftTaps));
+    if (giftTapPill) {
+      giftTapPill.textContent = giftTaps === 0 ? "Tap the gift 🎁" : giftTaps < GIFT_TARGET ? `Keep tapping (${GIFT_TARGET - giftTaps} left) ✨` : "Unwrapping! 🎉";
+    }
+  }
 
   if (giftBoxBtn) {
     giftBoxBtn.addEventListener("click", () => {
       if (giftTaps >= GIFT_TARGET) return;
       giftTaps++;
-      if (giftTapBadge) giftTapBadge.textContent = `${giftTaps} / ${GIFT_TARGET}`;
-      if (giftGlowAura) giftGlowAura.style.setProperty("--glow", String(giftTaps / GIFT_TARGET));
+      syncGiftUI();
 
       giftBoxBtn.classList.remove("is-tapped");
       void giftBoxBtn.offsetWidth;
@@ -1116,16 +1288,35 @@ Your Special Someone ❤️🌍`;
           giftPrompt.textContent = left === 1 ? "Bas ek aakhri tap! Gift khulne wala hai 🎉" : `${left} taps aur — andar roshni chamak rahi hai ✨`;
         }
       } else {
-        window.setTimeout(() => {
+        giftBoxBtn.classList.add("is-unwrapped");
+        if (giftPrompt) giftPrompt.textContent = "Surprise khul raha hai... 🎉✨";
+        giftUnwrapTimer = window.setTimeout(() => {
           playChime();
           if (giftPhase) giftPhase.classList.add("is-hidden");
           if (finaleCelebration) finaleCelebration.classList.remove("is-hidden");
           document.body.dataset.journeyComplete = "1";
-          rainConfetti(70);
-          rainPetals(24);
+          rainConfetti(75);
+          rainPetals(26);
           burst(130, window.innerWidth / 2, window.innerHeight * 0.38);
-        }, 420);
+          finaleWaveTimer = window.setTimeout(() => {
+            rainConfetti(45);
+            rainPetals(16);
+          }, 750);
+        }, 620);
       }
+    });
+  }
+
+  if (finaleShowcaseBtn) {
+    finaleShowcaseBtn.addEventListener("click", () => {
+      finaleShowcaseBtn.classList.remove("is-celebrating");
+      void finaleShowcaseBtn.offsetWidth;
+      finaleShowcaseBtn.classList.add("is-celebrating");
+      playChime();
+      const rect = finaleShowcaseBtn.getBoundingClientRect();
+      burst(95, rect.left + rect.width / 2, rect.top + rect.height * 0.35);
+      rainConfetti(40);
+      rainPetals(16);
     });
   }
 
@@ -1155,11 +1346,14 @@ Your Special Someone ❤️🌍`;
     if (candleNextWrap) candleNextWrap.classList.add("is-hidden");
 
     // Reset Love Jar
+    jarCapOpened = false;
     bloomedNotes = 0;
     loveChips.forEach((chip) => chip.classList.remove("is-bloomed"));
-    if (bouquetTapBtn) bouquetTapBtn.classList.remove("all-bloomed");
-    if (bouquetTapTag) bouquetTapTag.textContent = "Tap the jar ✨";
-    if (bouquetPrompt) bouquetPrompt.textContent = "Is jar par tap karo — har tap par ek naya love note niklega 💌";
+    jarScrollItems.forEach((item) => item.classList.remove("is-pulled"));
+    if (jarLaunchChitti) jarLaunchChitti.classList.remove("is-launching");
+    if (bouquetTapBtn) bouquetTapBtn.classList.remove("all-bloomed", "cap-open", "is-blooming");
+    if (bouquetTapTag) bouquetTapTag.textContent = "Tap to open cap ✨";
+    if (bouquetPrompt) bouquetPrompt.textContent = "Pehle tap se jar ka cap kholo — phir pyaari chittiyan niklengi 💌";
     if (bouquetContinueBtn) bouquetContinueBtn.classList.add("is-hidden");
 
     // Reset Memory Vault
@@ -1170,21 +1364,47 @@ Your Special Someone ❤️🌍`;
     if (momentsContinueBtn) momentsContinueBtn.classList.add("is-hidden");
     renderMemoryCard();
 
-    // Reset envelope & letter
+    // Reset letter jar & stationery
     envelopeOpened = false;
+    clearJarOpenTimers();
     if (typeTimer) window.clearTimeout(typeTimer);
+    typeTimer = null;
+    blockIndex = 0;
+    charIndex = 0;
+    activeBlockEl = null;
+    activeTextEl = null;
+    activeChars = [];
+    userScrolledLetter = false;
+    cursorEl.remove();
     if (goldEnvelope) goldEnvelope.classList.remove("is-opening");
-    if (envelopeStage) envelopeStage.classList.remove("is-hidden");
+    if (envelopeStage) {
+      envelopeStage.classList.remove("is-hidden");
+      envelopeStage.classList.remove("is-leaving");
+    }
     if (stationeryWrap) stationeryWrap.classList.add("is-hidden");
-    if (typedLetter) typedLetter.textContent = "";
+    if (typedLetter) typedLetter.innerHTML = "";
+    if (letterFooter) letterFooter.classList.add("is-hidden");
     if (skipTypeBtn) skipTypeBtn.classList.remove("is-hidden");
     if (letterContinueBtn) letterContinueBtn.classList.add("is-hidden");
 
     // Reset gift box & finale
     giftTaps = 0;
-    if (giftTapBadge) giftTapBadge.textContent = `0 / ${GIFT_TARGET}`;
-    if (giftGlowAura) giftGlowAura.style.setProperty("--glow", "0.15");
-    if (giftPrompt) giftPrompt.textContent = "Tap the mystery box 5 times to unwrap it ✨";
+    if (giftUnwrapTimer) {
+      window.clearTimeout(giftUnwrapTimer);
+      giftUnwrapTimer = null;
+    }
+    if (finaleWaveTimer) {
+      window.clearTimeout(finaleWaveTimer);
+      finaleWaveTimer = null;
+    }
+    if (giftBoxBtn) {
+      giftBoxBtn.classList.remove("is-unwrapped", "is-tapped");
+    }
+    if (finaleShowcaseBtn) {
+      finaleShowcaseBtn.classList.remove("is-celebrating");
+    }
+    syncGiftUI();
+    if (giftPrompt) giftPrompt.textContent = "Tap the mystery box 5 times to unwrap your surprise ✨";
     if (giftPhase) giftPhase.classList.remove("is-hidden");
     if (finaleCelebration) finaleCelebration.classList.add("is-hidden");
     delete document.body.dataset.journeyComplete;
